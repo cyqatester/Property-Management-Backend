@@ -2,6 +2,8 @@ server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: property-management-api
   datasource:
@@ -35,7 +37,7 @@ app:
     first-name: ${APP_BOOTSTRAP_FIRST_NAME:Super}
     last-name: ${APP_BOOTSTRAP_LAST_NAME:Admin}
   cors:
-    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
 management:
   endpoints:
     web:
