@@ -4,11 +4,16 @@ import com.propertymanagement.unit.*;
 import com.propertymanagement.unittype.*;
 import com.propertymanagement.resident.*;
 import com.propertymanagement.common.PageResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
@@ -67,6 +72,21 @@ public class UnitController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
+    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Provide the unit name and the ID of an existing unit type.",
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = Request.class),
+                    examples = @ExampleObject(
+                            name = "Unit update",
+                            value = """
+                                    {
+                                      "name": "101",
+                                      "unitTypeId": 1
+                                    }
+                                    """))))
     public View update(@PathVariable Long id, @Valid @RequestBody Request r) {
         var u = units.findById(id).orElseThrow(() -> new NoSuchElementException("Unit not found."));
         var t = types.findById(r.unitTypeId()).orElseThrow(() -> new NoSuchElementException("Unit type not found."));
