@@ -2,6 +2,7 @@ services:
   - type: web
     name: property-management-api
     runtime: docker
+    region: singapore
     plan: free
     healthCheckPath: /actuator/health
     envVars:
