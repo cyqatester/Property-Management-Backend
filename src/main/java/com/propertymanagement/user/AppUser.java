@@ -30,11 +30,16 @@ public class AppUser {
     }
 
     public AppUser(String first, String last, String username, String hash, boolean superAdmin) {
+        this(first, last, username, hash, superAdmin, "ADMIN");
+    }
+
+    public AppUser(String first, String last, String username, String hash, boolean superAdmin, String role) {
         this.firstName = first;
         this.lastName = last;
         this.username = username;
         this.passwordHash = hash;
         this.superAdmin = superAdmin;
+        this.role = role;
     }
 
     @PreUpdate

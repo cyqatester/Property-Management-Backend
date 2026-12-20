@@ -4,6 +4,7 @@ Spring Boot REST API for a small property management system. Java 21, Maven, Spr
 
 ## Included
 - Admin login with JWT bearer tokens; BCrypt password hashing.
+- Optional restricted demo test user for units, unit types, and residents only.
 - Super admin seeded from environment variables and protected from update/delete through the user API.
 - CRUD for users, units, unit types, residents.
 - Search + pagination (default 10; max 100).
@@ -17,6 +18,7 @@ Requirements: JDK 21, Maven 3.9+, PostgreSQL 15+.
 1. Create a database named `property_management`.
 2. Copy `.env.example` to `.env` and set values. Spring Boot does not automatically load `.env`; export the variables in your shell or configure them in your IDE.
 3. Ensure `JWT_SECRET` is at least 32 characters (use a random secret) and `APP_BOOTSTRAP_PASSWORD` is at least 12 characters.
+   To enable the login page's Quick Demo Test User button, set `APP_DEMO_ENABLED=true` and provide `APP_DEMO_PASSWORD` with at least 12 characters. The demo user is seeded with the `DEMO` role, can view the Users table, and cannot create, update, or delete users. Enable this only with disposable demo data; the demo-login endpoint does not require a password.
 4. Run:
    ```bash
    mvn clean spring-boot:run
@@ -50,6 +52,8 @@ Neon often displays a `postgresql://user:password@host/db?...` URL. For Spring J
 
 The default super admin is created only if the configured username does not already exist. Set a strong bootstrap password before first production deployment. If you later rotate the bootstrap password, this initializer will not reset an existing user's password.
 
+Demo access is disabled by default. When enabled, `APP_DEMO_USERNAME` defaults to `demo`; `APP_DEMO_PASSWORD` is required to create the account. The login page's quick-demo endpoint issues a demo token without a password, so do not enable it against production or personal data. A demo account can view users and create, edit, and delete units, unit types, and residents.
+
 ## API endpoints
 All business API endpoints except login require `Authorization: Bearer <accessToken>`. Actuator health and the Swagger/OpenAPI documentation routes are public.
 
@@ -58,7 +62,8 @@ Open Swagger UI at `http://localhost:8080/swagger-ui/index.html`. Use `POST /api
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/v1/auth/login` | Login |
-| GET/POST | `/api/v1/users` | List/create admins |
+| POST | `/api/v1/auth/demo` | Optional passwordless demo login (disabled unless configured) |
+| GET/POST | `/api/v1/users` | List users (ADMIN and DEMO); create users (ADMIN only) |
 | PUT/DELETE | `/api/v1/users/{id}` | Update/delete admin (super admin protected) |
 | GET/POST | `/api/v1/units` | List/create units |
 | PUT/DELETE | `/api/v1/units/{id}` | Update/delete unit |
@@ -94,6 +99,6 @@ Create resident:
 ## Engineering notes / before production
 - Add integration tests against PostgreSQL/Testcontainers and CI pipeline.
 - Add rate limiting / login throttling, audit logs, password reset, account disablement, and refresh-token strategy if required.
-- Add explicit role/permission model if the product later introduces more user types.
+- The `ADMIN` and `DEMO` roles are enforced by the API; demo users are limited to units, unit types, and residents.
 - Current owner derivation is a display convenience, not a legal ownership model.
 - Review CORS origins and secrets before production. Use a separate Neon branch/database for staging.

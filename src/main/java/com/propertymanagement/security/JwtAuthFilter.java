@@ -39,7 +39,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         log.info("JWT filter invoked: {}", req.getRequestURI());
 
         if (header == null || !header.startsWith("Bearer ")) {
-            log.warn("Authorization header missing or invalid.");
+            log.debug("Authorization header missing or invalid; continuing without authentication.");
             chain.doFilter(req, res);
             return;
         }

@@ -27,11 +27,12 @@ public class UserController {
             @NotBlank @Size(max = 80) String username, @Size(min = 12, max = 100) String password) {
     }
 
-    public record UserView(Long id, String firstName, String lastName, String username, boolean superAdmin) {
+    public record UserView(Long id, String firstName, String lastName, String username, String role, boolean superAdmin) {
     }
 
     private UserView view(AppUser u) {
-        return new UserView(u.getId(), u.getFirstName(), u.getLastName(), u.getUsername(), u.isSuperAdmin());
+        return new UserView(u.getId(), u.getFirstName(), u.getLastName(), u.getUsername(), u.getRole(),
+                u.isSuperAdmin());
     }
 
     @GetMapping
